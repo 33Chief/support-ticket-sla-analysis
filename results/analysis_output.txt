@@ -1,0 +1,93 @@
+--- Q1. How often do we miss SLA, by priority?
+ priority | tickets | response_breach_pct | resolution_breach_pct | median_hours | p90_hours | target_hours 
+----------+---------+---------------------+-----------------------+--------------+-----------+--------------
+ Urgent   |    1608 |                27.9 |                   8.3 |          3.6 |       7.7 |            8
+ High     |    4371 |                26.8 |                  10.4 |         11.8 |      24.3 |           24
+ Medium   |    8970 |                26.2 |                   8.2 |         31.5 |      67.7 |           72
+ Low      |    4914 |                25.3 |                  11.3 |         60.4 |     124.7 |          120
+ All      |   19863 |                26.2 |                   9.4 |         28.1 |      81.6 |             
+(5 rows)
+
+--- Q2. How much does the SLA definition matter? (pausing for customer replies)
+ tickets | breach_pct_clock_paused | breach_pct_clock_never_paused | breaches_caused_only_by_waiting 
+---------+-------------------------+-------------------------------+---------------------------------
+   19863 |                     9.4 |                          23.4 |                            2780
+(1 row)
+
+--- Q3. Where does ticket time go?
+       status        | counts_toward_sla | total_hours | pct_of_time 
+---------------------+-------------------+-------------+-------------
+ In Progress         | t                 |      513364 |        49.7
+ Waiting on Customer | f                 |      279949 |        27.1
+ Assigned            | t                 |      151767 |        14.7
+ Escalated           | t                 |       51674 |         5.0
+ New                 | t                 |       35695 |         3.5
+(5 rows)
+
+--- Q4. Which teams have the slowest queues and the most breaches?
+     team_name      | tickets | median_queue_pct_of_response_target | response_breach_pct | response_breach_pct_routed_ok | resolution_breach_pct | breach_rank 
+--------------------+---------+-------------------------------------+---------------------+-------------------------------+-----------------------+-------------
+ Technical          |    5160 |                                  63 |                54.4 |                          36.6 |                  13.6 |           1
+ Account Management |    1621 |                                  36 |                26.3 |                          14.7 |                   9.9 |           2
+ Billing            |    5112 |                                  33 |                21.5 |                          11.4 |                   8.8 |           3
+ Tier 1 Support     |    7970 |                                  26 |                11.1 |                           7.4 |                   7.0 |           4
+(4 rows)
+
+--- Q5. What does each team transfer cost us?
+ transfers | tickets | response_breach_pct | resolution_breach_pct 
+-----------+---------+---------------------+-----------------------
+ 0         |   17147 |                15.2 |                   7.4
+ 1         |    2307 |                95.0 |                  19.3
+ 2+        |     409 |               100.0 |                  37.2
+(3 rows)
+
+--- Q6. Which categories get misrouted, and how many breaches would better routing avoid?
+     category      | tickets | misrouted | misrouted_pct | avoidable_breaches | cumulative_pct 
+-------------------+---------+-----------+---------------+--------------------+----------------
+ Integration Error |    2596 |       963 |          37.1 |                139 |           37.6
+ Bug Report        |    2564 |       545 |          21.3 |                 68 |           56.2
+ Invoice Dispute   |    3120 |       419 |          13.4 |                 51 |           70.1
+ Contract Change   |    1621 |       241 |          14.9 |                 42 |           81.5
+ Refund Request    |    1992 |       207 |          10.4 |                 38 |           92.0
+ Password Reset    |    4304 |       121 |           2.8 |                 16 |           96.2
+ How-To Question   |    3666 |       220 |           6.0 |                 14 |          100.0
+(7 rows)
+
+--- Q6b. Avoidable breaches as a share of all breaches
+ all_breaches | avoidable_breaches | avoidable_pct 
+--------------+--------------------+---------------
+         1874 |                369 |          19.7
+(1 row)
+
+--- Q7a. Do weekend tickets wait longer?
+ created_on | tickets | response_breach_pct | resolution_breach_pct 
+------------+---------+---------------------+-----------------------
+ Weekday    |   16885 |                22.8 |                   8.9
+ Weekend    |    2978 |                45.7 |                  12.7
+(2 rows)
+
+--- Q7b. Is performance getting better or worse?
+   month    | tickets | breach_pct | change_vs_prior_month | rolling_3_month_pct 
+------------+---------+------------+-----------------------+---------------------
+ 2025-01-01 |    1731 |        7.8 |                       |                 7.8
+ 2025-02-01 |    1554 |       10.4 |                   2.6 |                 9.1
+ 2025-03-01 |    1689 |        9.8 |                  -0.7 |                 9.3
+ 2025-04-01 |    1612 |       10.0 |                   0.2 |                10.1
+ 2025-05-01 |    1649 |       10.1 |                   0.1 |                10.0
+ 2025-06-01 |    1593 |        8.8 |                  -1.3 |                 9.6
+ 2025-07-01 |    1675 |        9.6 |                   0.8 |                 9.5
+ 2025-08-01 |    1647 |        9.5 |                  -0.1 |                 9.3
+ 2025-09-01 |    1658 |        9.8 |                   0.3 |                 9.6
+ 2025-10-01 |    1811 |        9.6 |                  -0.2 |                 9.6
+ 2025-11-01 |    1609 |        9.8 |                   0.2 |                 9.7
+ 2025-12-01 |    1635 |        8.1 |                  -1.7 |                 9.2
+(12 rows)
+
+--- Q8. Which open tickets need attention first?
+           sla_state           | open_tickets | urgent_or_high | waiting_on_customer 
+-------------------------------+--------------+----------------+---------------------
+ 1. Already breached           |           10 |              0 |                   0
+ 2. At risk (75%+ of SLA used) |           10 |              2 |                   0
+ 3. On track                   |          117 |              7 |                  30
+(3 rows)
+
