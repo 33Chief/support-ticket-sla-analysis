@@ -1,0 +1,5 @@
+priority,response_target_min,resolution_target_min
+Urgent,60,480
+High,240,1440
+Medium,480,4320
+Low,1440,7200
